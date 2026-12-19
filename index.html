@@ -124,6 +124,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 #take video{max-width:100%;max-height:62%;border-radius:12px;background:#000}
 #take .takeb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #take button{min-height:48px;background:#24272e;color:#fff;border-color:#3a3e47}
+#take button[hidden]{display:none}
 #take .pri{background:var(--acc);border-color:var(--acc)}
 #take small{color:#9aa1ac;font-size:12.5px;max-width:320px}
 #toast{position:absolute;z-index:9;left:50%;top:max(64px,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 14px;border-radius:12px;background:rgba(16,18,22,.94);color:#fff;font:600 13.5px/1.4 Inter,sans-serif;border:1px solid #2c3039;display:none;text-align:center;white-space:normal;pointer-events:none}
@@ -334,7 +335,7 @@ button{touch-action:manipulation}
   <div id="bar"></div>
   <button id="exit" type="button"><svg class="i"><use href="#i-x"/></svg>Exit</button>
   <button type="button" id="bare" aria-label="Hide all controls" title="Hide controls"><svg class="i"><use href="#i-eyeoff"/></svg></button>
-  <div id="take" role="dialog" aria-label="Your recording"><b>Your recording</b><video id="takev" controls playsinline></video><div class="takeb"><button type="button" id="takeSave" class="pri">Save video</button><button type="button" id="takeAgain">&#x21BB; Start again</button><button type="button" id="takeDel">Discard</button></div><small>If the video doesn't save, open the ⋮ menu on the video and choose Download.</small></div>
+  <div id="take" role="dialog" aria-label="Your recording"><b>Your recording</b><video id="takev" controls playsinline></video><div class="takeb"><button type="button" id="takeSave" class="pri">Save video</button><button type="button" id="takeAgain">&#x21BB; Start again</button><button type="button" id="takeDone" hidden>Done</button></div><small>If the video doesn't save, open the ⋮ menu on the video and choose Download.</small></div>
   <div id="toast" role="status"></div>
   <a id="goSite2" class="gosite" href="https://srinistories.github.io" target="_blank" rel="noopener" hidden>The camera is blocked on this page.<br>Tap here to open srinistories.github.io</a>
   <div id="ovpanel" role="group" aria-label="Display options"></div>
@@ -652,20 +653,18 @@ function showTake(blob){
   if(take)URL.revokeObjectURL(take.url);
   const ext=/mp4/.test(blob.type)?'mp4':'webm',d=new Date(),p=n=>String(n).padStart(2,'0');
   take={blob,url:URL.createObjectURL(blob),name:`srini-stories-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`};
-  $('takev').src=take.url;$('takeDel').textContent='Discard';$('take').classList.add('on');$('rectime').textContent='00:00';
+  $('takev').src=take.url;$('takeDone').hidden=true;$('take').classList.add('on');$('rectime').textContent='00:00';
 }
 $('takeSave').onclick=async e=>{
   e.stopPropagation();if(!take)return;
   // phones: offer the share sheet so the video can go straight to Gallery, WhatsApp or Instagram
-  try{const f=new File([take.blob],take.name,{type:take.blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Srini Stories'});return}}catch(err){if(err&&err.name==='AbortError')return}
+  try{const f=new File([take.blob],take.name,{type:take.blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Srini Stories'});$('takeDone').hidden=false;return}}catch(err){if(err&&err.name==='AbortError')return}
   const a=document.createElement('a');a.href=take.url;a.download=take.name;document.body.appendChild(a);a.click();a.remove();
-  toast('Saved to Downloads: '+take.name);
+  toast('Saved to Downloads: '+take.name);$('takeDone').hidden=false;
 };
-$('takeDel').onclick=e=>{
-  e.stopPropagation();const b=$('takeDel');
-  if(b.textContent==='Discard'){b.textContent='Tap again to delete';return}
-  $('take').classList.remove('on');$('takev').pause();$('takev').removeAttribute('src');if(take){URL.revokeObjectURL(take.url);take=null}
-};
+// Done (shown only after saving): close the recording screen, back to the camera
+$('takeDone').onclick=e=>{e.stopPropagation();$('take').classList.remove('on');$('takev').pause();$('takev').removeAttribute('src');if(take){URL.revokeObjectURL(take.url);take=null}};
+
 // Start again: drop this take, script back to the top, record a fresh one
 $('takeAgain').onclick=e=>{
   e.stopPropagation();
