@@ -248,6 +248,10 @@ button{touch-action:manipulation}
 #stage.camon.tall #cam,#stage.camon.tall #scroller,#stage.camon.tall .ov{left:calc(50% - var(--vw)/2);right:auto;width:var(--vw)}
 #stage.camon.tall #ovpanel{left:calc(50% - var(--vw)/2 + 8px);right:auto;width:calc(var(--vw) - 16px)}
 #stage.camon .recrow #camratio{font:700 14px/1 Inter,sans-serif;border-radius:14px;width:62px}
+/* outside srinistories.github.io (e.g. the claude.ai copy) the camera is blocked: point people to the real site */
+.gosite{display:block;padding:12px 16px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:15px;line-height:1.4;text-decoration:none;text-align:center}
+.gosite[hidden]{display:none}
+#goSite2{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px)}
 /* phone held sideways: the screen takes everything */
 @media(max-height:500px) and (orientation:landscape){
   header,.quick,.hint{display:none}
@@ -329,6 +333,7 @@ button{touch-action:manipulation}
   <button type="button" id="bare" aria-label="Hide all controls" title="Hide controls"><svg class="i"><use href="#i-eyeoff"/></svg></button>
   <div id="take" role="dialog" aria-label="Your recording"><b>Your recording</b><video id="takev" controls playsinline></video><div class="takeb"><button type="button" id="takeSave" class="pri">Save video</button><button type="button" id="takeDel">Discard</button></div><small>If the video doesn't save, open the ⋮ menu on the video and choose Download.</small></div>
   <div id="toast" role="status"></div>
+  <a id="goSite2" class="gosite" href="https://srinistories.github.io" target="_blank" rel="noopener" hidden>The camera is blocked on this page.<br>Tap here to open srinistories.github.io</a>
   <div id="ovpanel" role="group" aria-label="Display options"></div>
   <div class="ov" role="toolbar" aria-label="Full screen controls">
     <div class="recrow"><span id="rectime">00:00</span><button type="button" id="camflip" aria-label="Switch front or back camera"><svg class="i"><use href="#i-flip"/></svg></button><button type="button" id="recbtn" aria-label="Start recording"></button><button type="button" id="camratio" aria-label="Video shape: tap to switch between vertical 9:16 and wide 16:9"><span id="camratiov">9:16</span></button><button type="button" id="camoff" aria-label="Close camera"><svg class="i"><use href="#i-x"/></svg></button></div>
@@ -386,6 +391,7 @@ On a phone: press and hold inside this box, then tap Paste."></textarea>
     <button type="button" data-dev="pc"><svg class="i"><use href="#i-laptop"/></svg><b>Laptop / PC</b><span>Wide screen with all controls on top, sliders and keyboard shortcuts. Best for YouTube and webcam recording.</span><em>Suggested for this screen</em></button>
     <button type="button" id="pickCam"><svg class="i"><use href="#i-cam"/></svg><b>Camera</b><span>Record yourself with the camera while your script scrolls on top. Save the video to your phone.</span><em>Record a video</em></button>
   </div>
+  <a id="goSite" class="gosite" href="https://srinistories.github.io" target="_blank" rel="noopener" hidden>To record with the camera, open srinistories.github.io</a>
   <p>You can also switch any time in Settings.</p>
 </div></div>
 <script>
@@ -541,7 +547,7 @@ $('exit').onclick=e=>{e.stopPropagation();if(document.fullscreenElement)document
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){stage.classList.remove('full');fit()}setTimeout(draw,60)});
 
 let dragY=null,moved=0;
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('.ov,#ovpanel,#exit,#empty,#bare,#take'))return;dragY=e.clientY;moved=0;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.ov,#ovpanel,#exit,#empty,#bare,#take,#goSite2'))return;dragY=e.clientY;moved=0;stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(dragY===null)return;const d=e.clientY-dragY;dragY=e.clientY;moved+=Math.abs(d);if(moved>6){y-=d;draw()}});
 stage.addEventListener('pointerup',()=>{if(dragY!==null&&moved<=6){if(playing||cdTimer){const f=stage.classList.contains('full');stop();if(f&&st.bare)stage.classList.add('full')}}dragY=null});
 stage.addEventListener('wheel',e=>{if(e.target.closest('#ovpanel,.ov,#take'))return;e.preventDefault();y+=e.deltaY;draw()},{passive:false});
@@ -583,6 +589,8 @@ for(const x of document.querySelectorAll('[data-th]'))x.onclick=()=>{st.theme=x.
 sysDark.addEventListener('change',theme);
 theme();
 // camera mode
+const ONSITE=/(^|\.)srinistories\.github\.io$/.test(location.hostname);
+if(!ONSITE)$('goSite').hidden=false;
 let cam=null,camFace='user',rec=null,chunks=[],recT0=0,recTimer=0,pendingRec=false,take=null;
 const fmt2=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),4500)}
@@ -590,7 +598,7 @@ function camStop(){if(cam){cam.getTracks().forEach(t=>t.stop());cam=null}$('cam'
 async function camStart(){
   camStop();
   try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFace,width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30}},audio:{echoCancellation:false,noiseSuppression:true,sampleRate:48000}})}
-  catch(e){try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFace}});toast('Microphone not allowed: the video will have no sound.')}catch(e2){cam=null;toast('Camera is blocked. Tap the lock icon next to the web address, allow Camera and Microphone, then try again.');return false}}
+  catch(e){try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFace}});toast('Microphone not allowed: the video will have no sound.')}catch(e2){cam=null;if(!ONSITE){$('goSite2').hidden=false;setTimeout(()=>{$('goSite2').hidden=true},10000)}else toast('Camera is blocked. Tap the lock icon next to the web address, allow Camera and Microphone, then try again.');return false}}
   const v=$('cam');v.srcObject=cam;v.classList.toggle('selfie',camFace==='user');try{await v.play()}catch(e){}
   stage.classList.add('camon');$('ovcam').setAttribute('aria-pressed','true');setTimeout(()=>{placePanel();draw()},60);return true;
 }
