@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0b0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Srini Stories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0a0b0d);--ink:light-dark(#0f1115,#eef0f3);--panel:light-dark(#fff,#15171b);--soft:light-dark(#eceef2,#1d2026);--line:light-dark(#dfe2e8,#272a31);--mute:light-dark(#5b616d,#9aa1ac);--acc:#2563eb;--guide:#5b8cff;--rec:#ef4444}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s}
+button:hover{border-color:light-dark(#c5cad3,#3a3e47)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--guide);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.pri:hover{background:#1d4ed8;border-color:#1d4ed8}
+.ico{width:44px;padding:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.wrap{max-width:none;margin:0 auto;display:grid;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.logo{width:54px;height:54px;border-radius:15px;background:var(--acc);display:grid;place-items:center;color:#fff;flex:none;font:800 22px/1 Inter,sans-serif;letter-spacing:-.04em;box-shadow:0 6px 16px -6px rgba(37,99,235,.7)}
+h1{font:800 34px/1 Inter,sans-serif;letter-spacing:-.03em;margin:0}
+.brand p{margin:4px 0 0;font-size:14px;color:var(--mute);font-weight:600}
+.mark{position:absolute;top:max(18px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);white-space:nowrap;z-index:3;display:flex;align-items:center;gap:8px;font:800 15px/1 Inter,sans-serif;letter-spacing:-.02em;color:#fff;opacity:.9;pointer-events:none}
+.mark i{font-style:normal;width:22px;height:22px;border-radius:8px;background:var(--acc);display:grid;place-items:center;font-size:11px}
+#stage.playing .mark,#stage.full .mark{display:none}
+.meta{font-size:13px;color:var(--mute);font-weight:500;font-variant-numeric:tabular-nums}
+.meta b{color:var(--ink)}
+
+.tb{display:flex;align-items:center;gap:8px}
+#play{flex:1 1 auto;min-width:110px;font-size:15px}
+.seg{display:flex;padding:3px;gap:3px;background:var(--soft);border-radius:12px;border:1px solid var(--line)}
+.seg button{min-height:36px;border:0;border-radius:9px;background:transparent;padding:0 10px;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+#cdBtn{padding:0 12px;font-variant-numeric:tabular-nums}
+
+.quick{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.step{display:grid;grid-template-columns:4.6em minmax(0,1fr) 3em;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px 4px 3px 12px}
+.step span{font-size:13px;font-weight:600;color:var(--mute)}
+.step b{text-align:right;padding-right:6px;font:600 13px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.step input{width:100%;height:40px}
+/* big, easy-to-drag sliders */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:pan-x}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:var(--line)}
+input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:9px;background:var(--acc)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+
+#stage{container:stage/inline-size;position:relative;justify-self:center;width:100%;aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden;color:#fff;box-shadow:0 0 0 1px #23262d,0 18px 40px -20px rgba(0,0,0,.6);touch-action:none;user-select:none;-webkit-user-select:none}
+#stage.tall{width:min(100%,400px);aspect-ratio:9/16}
+#stage:fullscreen{width:100%;height:100%;max-width:none;border-radius:0;aspect-ratio:auto}
+#stage.full{position:fixed;inset:0;width:100%!important;height:100%!important;z-index:50;border-radius:0;aspect-ratio:auto!important}
+#scroller{position:absolute;inset:0;overflow:hidden}
+#text{position:absolute;left:0;right:0;top:0;padding:0 var(--pad,8%);font:700 var(--fs,38px)/1.38 "Atkinson Hyperlegible",system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:break-word;text-align:var(--al,center);will-change:transform}
+#stage.mirror #text{scale:-1 1}
+#stage.lft #text{padding-left:max(10px,var(--pad,0%));padding-right:max(10px,var(--pad,0%));text-align:var(--al,left);right:auto;width:var(--cw,100%);overflow-wrap:normal;word-break:normal}
+#stage.lft.al-center #text{left:calc((100% - var(--cw,100%))/2)}
+#stage.lft.al-right #text{left:auto;right:0}
+#cwBtn{padding:0 10px;font-variant-numeric:tabular-nums}
+#stage.lft #guide::before{display:none}
+#guide{position:absolute;left:0;right:0;top:var(--gy,35%);height:calc(var(--fs,38px)*1.45);transform:translateY(-50%);border-block:1.5px solid rgba(91,140,255,.85);background:rgba(91,140,255,.1);pointer-events:none}
+#guide::before{content:"";position:absolute;left:8px;top:50%;border:8px solid transparent;border-left-color:var(--guide);transform:translateY(-50%)}
+.fade{position:absolute;left:0;right:0;height:14%;pointer-events:none}
+.fade.t{top:0;height:max(0px,min(14%,calc(var(--gy,35%) - var(--fs,38px)*1.1)));background:linear-gradient(#000,transparent)}
+.fade.b{bottom:0;background:linear-gradient(transparent,#000)}
+#empty{position:absolute;inset:0;margin:auto;width:min(84%,300px);height:fit-content;padding:22px 18px;display:none;flex-direction:column;gap:6px;background:#121418;color:#fff;border:1px solid #2c3039;border-radius:16px;font-size:16px;white-space:normal;line-height:1.35}
+#empty svg{width:28px;height:28px;color:var(--guide)}
+#empty small{color:#9aa1ac;font-weight:500;font-size:13px}
+#stage.blank #empty{display:flex}
+#count{position:absolute;inset:0;display:none;place-items:center;font:800 min(32vw,150px)/1 Inter,sans-serif;color:#fff;background:rgba(0,0,0,.6)}
+#count.on{display:grid}
+#bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--guide)}
+#hud{position:absolute;bottom:10px;left:12px;right:12px;z-index:3;display:flex;justify-content:space-between;font:600 12px/1 Inter,sans-serif;color:#c9ced6;pointer-events:none;font-variant-numeric:tabular-nums}
+#hud .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rec);margin-right:6px;opacity:0}
+#stage.playing #hud .dot{opacity:1}
+#exit{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:none;background:rgba(20,22,26,.75);color:#fff;border-color:#3a3e47;min-height:40px}
+#stage.full #exit,#stage:fullscreen #exit{display:inline-flex}
+.ov{position:absolute;z-index:4;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center;width:max-content;max-width:calc(100% - 16px);background:rgba(16,18,22,.88);padding:8px;border-radius:18px;color:#fff;border:1px solid #2c3039;transition:opacity .2s}
+.ov button{background:#24272e;color:#fff;border-color:#3a3e47;width:48px;min-height:48px;padding:0;font-size:22px}
+.ov .pp{background:var(--acc);border-color:var(--acc);width:68px}
+.ov .g{display:flex;align-items:center;gap:3px;background:#1b1e24;border:1px solid #2c3039;border-radius:13px;padding:3px 3px 3px 9px}
+.ov .g small{font:600 11.5px Inter,sans-serif;color:#9aa1ac}
+.ov .g b{min-width:2.3em;text-align:center;font:700 15px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.ov .g{padding:3px 10px}.ov .g input{width:120px;height:40px}
+.ov .g input::-webkit-slider-runnable-track{background:#3a3e47}.ov .g input::-moz-range-track{background:#3a3e47}
+.ov .wd{width:auto;padding:0 12px;gap:6px;font-size:14px}
+.ov .wd svg{width:18px;height:18px}
+@container stage (max-width:560px){#ovtop{display:none}#ovset span,#ovcw svg{display:none}.ov{gap:5px;padding:7px}.ov button{width:42px;min-height:44px}.ov .pp{width:54px}#ovset{padding:0;width:42px}.ov .wd{padding:0 9px}.ov .g{flex:1 1 120px;padding:3px 8px;gap:4px}.ov .g input{flex:1;width:auto;min-width:48px}.ov .g b{min-width:1.9em;font-size:13px}.ov .g small{font-size:11px}.ov button{width:46px}.ov .pp{width:60px}}
+#stage.playing .ov:hover,#stage.playing .ov:focus-within{opacity:1}
+.ov .wd[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
+#ovpanel{position:absolute;z-index:5;left:50%;transform:translateX(-50%);width:min(calc(100% - 16px),720px);max-height:46%;overflow:auto;display:none;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;padding:14px 16px;background:rgba(16,18,22,.94);border:1px solid #2c3039;border-radius:18px;color:#fff}
+#ovpanel.on{display:grid}
+#ovpanel{overscroll-behavior:contain}
+/* camera mode: live camera behind the script, record and save */
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#stage.camon #cam{display:block}
+#stage.camon #cam.selfie{transform:scaleX(-1)}
+#stage.camon .fade{display:none}
+#stage.camon #text{text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 2px #000}
+.ov .recrow{display:none;flex:1 1 100%;align-items:center;justify-content:space-between;gap:6px}
+#stage.camon .recrow{display:flex}
+#stage.camon .ov{opacity:.92!important}
+#rectime{font:700 14px/1 Inter,sans-serif;background:#24272e;border-radius:8px;padding:7px 9px;font-variant-numeric:tabular-nums}
+#stage.recording #rectime{background:var(--rec)}
+.ov #recbtn{width:64px;min-height:64px;border-radius:50%;background:transparent;border:4px solid #fff;padding:0}
+.ov #recbtn::after{content:"";width:46px;height:46px;border-radius:50%;background:var(--rec);transition:all .15s}
+#stage.recording .ov #recbtn::after{width:24px;height:24px;border-radius:6px}
+.ov #ovcam[aria-pressed=true]{background:var(--rec);border-color:var(--rec)}
+#take{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:rgba(0,0,0,.94);color:#fff;text-align:center}
+#take.on{display:flex}
+#take video{max-width:100%;max-height:62%;border-radius:12px;background:#000}
+#take .takeb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#take button{min-height:48px;background:#24272e;color:#fff;border-color:#3a3e47}
+#take .pri{background:var(--acc);border-color:var(--acc)}
+#take small{color:#9aa1ac;font-size:12.5px;max-width:320px}
+#toast{position:absolute;z-index:9;left:50%;top:max(64px,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 14px;border-radius:12px;background:rgba(16,18,22,.94);color:#fff;font:600 13.5px/1.4 Inter,sans-serif;border:1px solid #2c3039;display:none;text-align:center;white-space:normal;pointer-events:none}
+#toast.on{display:block}
+#guide{display:none!important}
+#ovpanel .prow>button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
+#ovpanel h4{grid-column:1/-1;margin:6px 0 -2px;font:700 12px Inter,sans-serif;color:#9aa1ac;text-transform:uppercase;letter-spacing:.04em}
+#ovpanel .prow{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+#ovpanel .pseg{display:flex;flex:1 1 180px;gap:3px;padding:3px;background:#1b1e24;border:1px solid #2c3039;border-radius:12px}
+#ovpanel .prow button{min-height:40px;background:#24272e;color:#fff;border-color:#3a3e47;font-size:14px}
+#ovpanel .pseg button{flex:1;border:0;background:transparent}
+#ovpanel .pseg button[aria-pressed=true]{background:#fff;color:#111}
+#ovpanel label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;font:600 13.5px Inter,sans-serif}
+#ovpanel output{font:600 12.5px Inter,sans-serif;color:#9aa1ac;font-variant-numeric:tabular-nums}
+#ovpanel input{grid-column:1/-1;width:100%;height:34px}
+#ovpanel input::-webkit-slider-runnable-track{background:#3a3e47}#ovpanel input::-moz-range-track{background:#3a3e47}
+.ov{display:flex}
+#hud{bottom:auto!important;top:max(24px,env(safe-area-inset-top));left:16px!important;right:16px!important}
+#stage.full #hud,#stage:fullscreen #hud{right:110px!important}
+#bare{position:absolute;z-index:6;bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));display:none;width:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(20,22,26,.75);color:#fff;border-color:#3a3e47}
+#stage.bare #bare{display:inline-flex!important}
+#stage.bare #bare{opacity:.45}
+#stage.bare .ov,#stage.bare #ovpanel,#stage.bare #exit{display:none!important}
+#stage.playing .ov{opacity:.3}
+.hint{font-size:13px;color:var(--mute);text-align:center;margin:0}
+.hint kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+body.reading .quick,body.reading header{display:none}
+
+#sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+#sheet[hidden]{display:none}
+.panel{width:min(100%,720px);max-height:88vh;overflow:auto;border-radius:20px;background:var(--panel);border:1px solid var(--line);padding:0 20px 20px;display:grid;gap:14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.sh{position:sticky;top:0;z-index:2;background:var(--panel);margin:0 -20px;padding:14px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sh h2{font:700 17px/1.1 Inter,sans-serif;margin:0}
+.panel h3{font:700 13px/1 Inter,sans-serif;color:var(--mute);margin:8px 0 0}
+textarea{width:100%;min-height:220px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);font-size:16px;line-height:1.55}
+.stats{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:13px;color:var(--mute)}
+.stats b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.row button{min-height:38px;font-size:13px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.ctl label{font-weight:600;font-size:14px}.ctl output{font:600 13px Inter,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+.ctl input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc)}
+.grid2{display:grid;gap:14px 20px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.toggles{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.toggles button{justify-content:space-between}
+.toggles button::after{content:"";width:36px;height:22px;border-radius:99px;background:radial-gradient(circle 8px at 11px 50%,#fff 96%,transparent) var(--line);transition:background .15s}
+.toggles button[aria-pressed=true]::after{background:radial-gradient(circle 8px at 25px 50%,#fff 96%,transparent) var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:0}
+
+html,body{overscroll-behavior:none}
+button{touch-action:manipulation}
+#pick{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));overflow:auto}
+#pick[hidden]{display:none}
+.pk{width:min(100%,860px);display:grid;gap:22px;justify-items:center;text-align:center}
+.pk .logo{width:72px;height:72px;border-radius:20px;font-size:30px}
+.pk h2{font:800 clamp(34px,8vw,48px)/1 Inter,sans-serif;letter-spacing:-.03em;margin:0}
+.pk p{margin:-8px 0 0;color:var(--mute);font-size:17px;font-weight:500}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));width:100%}
+.cards button{flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:22px;border-radius:20px;border-width:2px;white-space:normal;min-height:0}
+.cards button:hover,.cards button.rec{border-color:var(--acc)}
+.cards svg{width:40px;height:40px;color:var(--acc);margin-bottom:6px}
+.cards b{font:800 22px/1.1 Inter,sans-serif}
+.cards span{font-size:14px;color:var(--mute);font-weight:500;line-height:1.45}
+.cards em{font-style:normal;font-size:12.5px;font-weight:700;color:#fff;background:var(--acc);border-radius:99px;padding:3px 10px;display:none}
+.cards .rec em{display:inline-block}
+.quick,.tb.main,header>button{display:none!important}
+/* no timer, no counter, no badge on the script screen */
+#hud,.mark,header .meta{display:none!important}
+.phone .mark{display:none}
+/* phone mode: chosen on the welcome screen */
+.phone .lbl,.phone .meta,.phone .hint,.phone .step.pos{display:none}
+.phone header button.ico-sm{width:44px;padding:0}
+.phone h1{font-size:22px}
+.phone .logo{width:44px;height:44px;border-radius:12px;font-size:18px}
+.phone .brand{gap:10px}
+.phone .brand p{font-size:12.5px;margin-top:3px}
+.phone .wrap{gap:8px}
+  /* phone order: title, big screen, quick settings, then the play bar in thumb reach */
+.phone #stage{order:1;border-radius:16px}
+.phone .quick{order:2;gap:6px;grid-template-columns:1fr 1fr}
+.phone .quick>.tb{grid-column:1/-1}
+.phone .tb.main{order:3;gap:8px;padding-top:2px}
+.phone .tb.main button{min-height:56px;border-radius:16px}
+.phone .tb.main .ico{width:52px}
+.phone #play{min-width:0;font-size:17px}
+.phone #play svg{width:24px;height:24px}
+.phone .seg button{padding:0 8px}
+.phone .step{grid-template-columns:auto minmax(0,1fr) 2.2em;padding:3px 8px 3px 10px;gap:6px}
+.phone .step span{font-size:12.5px;min-width:max-content;padding-right:4px}
+.phone h1{white-space:nowrap}
+.phone .step b{text-align:right;padding:0;font-size:14px}
+.phone #sheet{padding:0;align-items:flex-end}
+.phone .panel{border-radius:20px 20px 0 0;max-height:92dvh;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.phone .panel::before{content:"";justify-self:center;width:40px;height:5px;border-radius:9px;background:var(--line);margin-top:8px;margin-bottom:-14px;position:relative;z-index:3}
+.phone .toggles{grid-template-columns:1fr 1fr}
+.phone .wrap{max-width:520px}
+.phone #themeBtn{display:none}
+.phone #sheet .panel{width:min(100%,560px)}@media(max-width:360px){#top{display:none}.brand p{display:none}h1{font-size:20px}.logo{width:38px;height:38px;font-size:15px}.step{padding-left:4px}}
+/* on-screen controls and display options sit at the right edge, not the middle */
+.ov{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;width:264px;max-width:calc(100% - 16px);justify-content:flex-end}
+.ov .g{flex:1 1 100%;justify-content:space-between}
+.ov .g input{flex:1;width:auto;min-width:60px}
+#ovpanel{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;width:min(calc(100% - 16px),340px);grid-template-columns:1fr}
+@container stage (max-width:560px){.ov{width:224px}}
+/* camera mode is built for one hand on a phone: one bar across the bottom, big buttons */
+#stage.camon .ov{left:0;right:0;bottom:0;width:100%;max-width:none;transform:none;border-radius:22px 22px 0 0;border-width:1px 0 0;justify-content:center;gap:10px;padding:12px 14px max(16px,env(safe-area-inset-bottom));background:rgba(10,11,13,.72)}
+#stage.camon .ov>button:not(#ovset),#stage.camon #exit{display:none!important}
+#stage.camon .ov .g{flex:1 1 150px;max-width:340px}
+#stage.camon .ov .recrow{justify-content:space-evenly;max-width:420px;margin:0 auto 2px}
+#stage.camon .recrow button{width:56px;min-height:56px;border-radius:50%;background:rgba(36,39,46,.9)}
+#stage.camon .recrow button svg{width:24px;height:24px}
+#stage.camon .ov #recbtn{width:80px;min-height:80px;background:transparent}
+#stage.camon .ov #recbtn::after{width:60px;height:60px}
+#stage.recording.camon .ov #recbtn::after{width:30px;height:30px;border-radius:8px}
+#stage.camon #ovset{min-height:48px;border-radius:14px}
+#stage.camon #ovset span{display:inline}
+#stage.camon #ovpanel{left:8px;right:8px;width:auto;max-width:none}
+#stage.camon #rectime{font-size:16px;padding:9px 11px;min-width:68px;text-align:center}
+.cards #pickCam em{display:inline-block}
+/* phone held sideways: the screen takes everything */
+@media(max-height:500px) and (orientation:landscape){
+  header,.quick,.hint{display:none}
+  .wrap{padding-top:6px;gap:6px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4L19 12z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8.2"/><path d="M3 3.5v4.7h4.7"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8.2"/><path d="M21 3.5v4.7h-4.7"/></symbol>
+  <symbol id="i-start" viewBox="0 0 24 24"><path d="M5 4v16"/><path d="M19 5 9 12l10 7z"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-wide" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/></symbol>
+  <symbol id="i-tall" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-al" viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></symbol>
+  <symbol id="i-ac" viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></symbol>
+  <symbol id="i-col" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 8h6M6 12h6M6 16h4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="11" rx="1.5"/><path d="M2 19.5h20"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3.2 4.1M6.6 6.6C4 8.4 2.5 12 2.5 12S6 19 12 19a9.6 9.6 0 0 0 4.4-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-ar" viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10 6-3.5v11l-6-3.5"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M6 7h12M6 11h12M8 15h8"/><path d="M3 11.5h1" stroke-width="2.6"/></symbol>
+</svg>
+
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true">SS</div>
+    <div><h1>Srini Stories</h1><p>Teleprompter</p></div>
+  </div>
+  <span class="meta"><b id="hw">0</b> words · <b id="hd">0:00</b></span>
+  <button type="button" id="openScript" class="ico-sm" aria-label="Edit script"><svg class="i"><use href="#i-edit"/></svg><span class="lbl">Script</span></button>
+  <button type="button" id="themeBtn" class="ico" aria-label="Switch to dark mode" title="Dark mode"><svg class="i"><use href="#i-moon"/></svg></button>
+  <button type="button" id="hfs" class="ico" aria-label="Full screen" title="Full screen"><svg class="i"><use href="#i-full"/></svg></button>
+  <button type="button" id="openSet" class="ico" aria-label="Settings" title="Settings"><svg class="i"><use href="#i-set"/></svg></button>
+</header>
+
+<div class="tb main">
+  <button id="back" type="button" class="ico" aria-label="Back 5 seconds" title="Back 5 s"><svg class="i"><use href="#i-back"/></svg></button>
+  <button id="play" type="button" class="pri"><svg class="i"><use href="#i-play"/></svg><span>Play</span></button>
+  <button id="fwd" type="button" class="ico" aria-label="Forward 5 seconds" title="Forward 5 s"><svg class="i"><use href="#i-fwd"/></svg></button>
+  <button id="top" type="button" class="ico" aria-label="Back to start" title="Back to start"><svg class="i"><use href="#i-start"/></svg></button>
+  <button id="fs" type="button" class="ico" aria-label="Full screen" title="Full screen"><svg class="i"><use href="#i-full"/></svg></button>
+</div>
+
+<div class="quick">
+  <div class="tb">
+    <div class="seg" role="group" aria-label="Screen shape" style="flex:1"><button type="button" id="fmtW" aria-pressed="true" style="flex:1"><svg class="i"><use href="#i-wide"/></svg>16:9</button><button type="button" id="fmtT" aria-pressed="false" style="flex:1"><svg class="i"><use href="#i-tall"/></svg>9:16</button></div>
+    <button type="button" id="cwBtn" aria-label="Text width, tap to change" title="Text width"><svg class="i"><use href="#i-col"/></svg><span id="cwv">Full</span></button>
+    <button type="button" id="cdBtn" aria-label="Countdown before start, tap to change" title="Countdown"><svg class="i"><use href="#i-timer"/></svg><span id="cdv">3s</span></button>
+  </div>
+  <div class="step"><span>Speed</span><input id="qspeedr" type="range" min="20" max="260" step="5" aria-label="Speed in words per minute"><b id="qspeed"></b></div>
+  <div class="step"><span>Size</span><input id="qsizer" type="range" min="10" max="120" step="1" aria-label="Text size"><b id="qsize"></b></div>
+  <div class="step pos"><span>Position</span><input id="qpos" type="range" min="0" max="1000" value="0" aria-label="Position in script"><b id="qposv">0%</b></div>
+</div>
+
+<div id="stage">
+  <video id="cam" playsinline muted autoplay></video>
+  <div id="scroller"><div id="text"></div></div>
+  <div class="fade t"></div><div class="fade b"></div>
+  <div id="guide"></div>
+  <div class="mark" aria-hidden="true"><i>SS</i>Srini Stories</div>
+  <div id="hud"><span><span class="dot"></span><span id="pct">0%</span></span><span id="left"></span></div>
+  <button type="button" id="empty"><svg class="i"><use href="#i-edit"/></svg>Add your script<small>Tap to paste or type it</small></button>
+  <div id="count"></div>
+  <div id="bar"></div>
+  <button id="exit" type="button"><svg class="i"><use href="#i-x"/></svg>Exit</button>
+  <button type="button" id="bare" aria-label="Hide all controls" title="Hide controls"><svg class="i"><use href="#i-eyeoff"/></svg></button>
+  <div id="take" role="dialog" aria-label="Your recording"><b>Your recording</b><video id="takev" controls playsinline></video><div class="takeb"><button type="button" id="takeSave" class="pri">Save video</button><button type="button" id="takeDel">Discard</button></div><small>If the video doesn't save, open the ⋮ menu on the video and choose Download.</small></div>
+  <div id="toast" role="status"></div>
+  <div id="ovpanel" role="group" aria-label="Display options"></div>
+  <div class="ov" role="toolbar" aria-label="Full screen controls">
+    <div class="recrow"><span id="rectime">00:00</span><button type="button" id="camflip" aria-label="Switch front or back camera"><svg class="i"><use href="#i-flip"/></svg></button><button type="button" id="recbtn" aria-label="Start recording"></button><button type="button" id="camoff" aria-label="Close camera"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <button type="button" id="ovback" aria-label="Back 5 seconds"><svg class="i"><use href="#i-back"/></svg></button>
+    <button type="button" id="ovplay" class="pp" aria-label="Play or pause"><svg class="i"><use href="#i-play"/></svg></button>
+    <button type="button" id="ovfwd" aria-label="Forward 5 seconds"><svg class="i"><use href="#i-fwd"/></svg></button>
+    <button type="button" id="ovtop" aria-label="Back to start"><svg class="i"><use href="#i-start"/></svg></button>
+    <button type="button" id="ovcw" class="wd" aria-label="Text width"><svg class="i"><use href="#i-col"/></svg><span id="ovcwv"></span></button>
+    <button type="button" id="ovcam" aria-pressed="false" aria-label="Camera" title="Camera"><svg class="i"><use href="#i-cam"/></svg></button>
+    <button type="button" id="ovfs" aria-label="Full screen" title="Full screen"><svg class="i"><use href="#i-full"/></svg></button>
+    <button type="button" id="ovset" class="wd" aria-pressed="false" aria-controls="ovpanel" aria-label="Show or hide display options"><svg class="i"><use href="#i-set"/></svg><span>Display</span></button>
+    <div class="g"><small>Speed</small><input id="ovspeedr" type="range" min="20" max="260" step="5" aria-label="Speed in words per minute"><b id="ovspeed"></b></div>
+    <div class="g"><small>Size</small><input id="ovsizer" type="range" min="10" max="120" step="1" aria-label="Text size"><b id="ovsize"></b></div>
+    <button type="button" id="ovhide" aria-label="Hide all controls" title="Hide controls"><svg class="i"><use href="#i-eyeoff"/></svg></button>
+  </div>
+</div>
+<p class="hint">Tap the script to pause · drag the text to reposition<span class="lbl"> · <kbd>Space</kbd> play/pause · <kbd>↑</kbd><kbd>↓</kbd> speed · <kbd>+</kbd><kbd>−</kbd> text size</span></p>
+</div>
+
+<div id="sheet" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="scriptH">
+  <div class="sh"><h2 id="scriptH">Script</h2><button type="button" id="done" class="pri">Done</button></div>
+  <textarea id="script" spellcheck="true" aria-label="Script" placeholder="Paste or type your script here.
+
+On a phone: press and hold inside this box, then tap Paste."></textarea>
+  <div class="stats"><span><b id="words">0</b> words</span><span>about <b id="dur">0:00</b> at <span id="wpmv">150</span> wpm</span>
+    <div class="row"><button id="pasteBtn" type="button" class="pri">Paste</button><button id="clear" type="button">Clear</button><button id="undo" type="button" disabled>Undo</button><button id="sample" type="button">Load sample</button></div></div>
+
+  <h3 id="setH">Display</h3>
+  <div class="grid2">
+    <div class="ctl"><label for="speed">Speed</label><output id="speedo"></output><input id="speed" type="range" min="20" max="260" step="5" value="150"></div>
+    <div class="ctl"><label for="size">Text size</label><output id="sizeo"></output><input id="size" type="range" min="10" max="120" step="1" value="38"></div>
+    <div class="ctl"><label for="pad">Side margin</label><output id="pado"></output><input id="pad" type="range" min="0" max="20" step="1" value="8"></div>
+    <div class="ctl"><label for="cw">Text width (left side)</label><output id="cwo"></output><input id="cw" type="range" min="30" max="100" step="5" value="100"></div>
+    <div class="ctl"><label for="so">Script starts from</label><output id="soo"></output><input id="so" type="range" min="15" max="90" step="5" value="60"></div>
+  </div>
+  <h3>Device</h3>
+  <div class="seg" role="group" aria-label="Device"><button type="button" data-dev="phone" style="flex:1"><svg class="i"><use href="#i-phone"/></svg>Phone</button><button type="button" data-dev="pc" style="flex:1"><svg class="i"><use href="#i-laptop"/></svg>Laptop / PC</button></div>
+  <h3>Appearance</h3>
+  <div class="seg" role="group" aria-label="Appearance" id="themeSeg"><button type="button" data-th="auto" style="flex:1">Auto</button><button type="button" data-th="light" style="flex:1"><svg class="i"><use href="#i-sun"/></svg>Light</button><button type="button" data-th="dark" style="flex:1"><svg class="i"><use href="#i-moon"/></svg>Dark</button></div>
+  <h3>Options</h3>
+  <div class="toggles">
+    <button type="button" id="ratio" aria-pressed="false">Vertical 9:16</button>
+    <button type="button" id="mirror" aria-pressed="false">Mirror text</button>
+    <button type="button" id="loop" aria-pressed="false">Loop</button>
+  </div>
+  <p class="note">Speed is in words per minute; a natural on-camera pace is 140–170. Use Mirror with a beam-splitter glass rig. Your script and settings stay in this browser only.</p>
+</section></div>
+
+<div id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pickH"><div class="pk">
+  <div class="logo" aria-hidden="true">SS</div>
+  <h2 id="pickH">Srini Stories</h2>
+  <p>Where are you reading your script today?</p>
+  <div class="cards">
+    <button type="button" data-dev="phone"><svg class="i"><use href="#i-phone"/></svg><b>Phone</b><span>Big screen with controls at the bottom for your thumb. Best for Reels, Shorts and selfie videos.</span><em>Suggested for this screen</em></button>
+    <button type="button" data-dev="pc"><svg class="i"><use href="#i-laptop"/></svg><b>Laptop / PC</b><span>Wide screen with all controls on top, sliders and keyboard shortcuts. Best for YouTube and webcam recording.</span><em>Suggested for this screen</em></button>
+    <button type="button" id="pickCam"><svg class="i"><use href="#i-cam"/></svg><b>Camera</b><span>Record yourself with the camera while your script scrolls on top. Save the video to your phone.</span><em>Record a video</em></button>
+  </div>
+  <p>You can also switch any time in Settings.</p>
+</div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const stage=$('stage'),sc=$('scroller'),tx=$('text'),ta=$('script');
+const SAMPLE=`Hi everyone, and thanks for watching.
+
+In the next minute, I'll share three habits that make recording on camera feel effortless.
+
+First, write the way you speak. Short sentences. One idea at a time.
+
+Second, slow down. Pausing feels long to you, but it sounds confident to your audience.
+
+Third, look at the lens, not at yourself on screen.
+
+That's it. Try these on your next video, and let me know in the comments how it goes.
+
+See you in the next one.`;
+const K='srini-tp';
+let st={tall:false,script:'',speed:150,size:38,pad:8,gy:35,cw:100,mirror:false,cd:true,left:false,loop:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+if(st.so===undefined)st.so=60;
+if(!['left','center','right'].includes(st.al))st.al='left';
+if(st.cdSec===undefined)st.cdSec=st.cd===false?0:3;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+
+function fit(){
+  for(const k of ['width','height','maxWidth','aspectRatio'])stage.style[k]='';
+  if(stage.classList.contains('full')||document.fullscreenElement)return;
+  // the screen takes whatever height the other rows leave free
+  const wrap=document.querySelector('.wrap');
+  const used=wrap.getBoundingClientRect().height-stage.offsetHeight;
+  const h=Math.max(260,Math.floor(innerHeight-used-4));
+  stage.style.aspectRatio='auto';stage.style.maxWidth='none';stage.style.height=h+'px';
+  // wide mode uses the whole window width so the text can be as big as possible
+  stage.style.width=st.tall?'min(100%,'+Math.floor(h*9/16)+'px)':'100%';
+}
+addEventListener('resize',()=>{fit();draw()});
+let y=0,playing=false,last=0,raf=0,cdTimer=0,lastCleared='';
+
+const words=()=>(st.script.trim().match(/\S+/g)||[]).length;
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const icon=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+function ui(m){const [i,l]={idle:['play','Play'],run:['pause','Pause'],cd:['x','Cancel']}[m];$('play').innerHTML=icon(i)+'<span>'+l+'</span>';$('ovplay').innerHTML=icon(i)}
+// the first line can start lower than the reading line and roll up into it
+const lead=()=>Math.max(0,st.so-st.gy)*sc.clientHeight/100;
+function maxY(){return Math.max(0,tx.offsetHeight-sc.clientHeight*(1-st.gy/100)+sc.clientHeight*0.1+lead())}
+function pxPerSec(){const w=words()||1;const secs=w/st.speed*60;return (tx.offsetHeight-sc.clientHeight*0.5+lead())/secs}
+function fsz(){return Math.round(st.size*Math.max(1,Math.min(3.2,sc.clientWidth/340,sc.clientHeight/250)))}
+function startOffset(){return sc.clientHeight*Math.max(st.so,st.gy)/100-fsz()*0.7}
+function draw(){
+  stage.style.setProperty('--fs',fsz()+'px');
+  const m=maxY();y=Math.min(Math.max(y,0),m);
+  tx.style.transform=`translateY(${startOffset()-y}px)`;
+  const p=m?y/m:0;
+  $('bar').style.width=(p*100)+'%';if(document.activeElement!==$('qpos'))$('qpos').value=Math.round(p*1000);$('qposv').textContent=Math.round(p*100)+'%';$('pct').textContent=Math.round(p*100)+'%';
+  const total=words()/st.speed*60;$('left').textContent=fmt(total*(1-p))+' left';
+}
+// display options shown inside full screen, built from one list
+const OPTS=[['speed','Speed',20,260,5,v=>v+' wpm'],['size','Text size',10,120,1,v=>v+' px'],['pad','Side margin',0,20,1,v=>v+'%'],['cw','Text width (left side)',30,100,5,v=>v>=100?'Full width':v+'%'],['so','Script starts from',15,90,5,v=>v<=st.gy?'At the top':v+'% down']];
+$('ovpanel').innerHTML=`<div class="prow"><button type="button" id="pscript"><svg class="i"><use href="#i-edit"/></svg>Edit script</button></div><div class="prow"><div class="pseg" aria-label="Text alignment"><button type="button" data-al="left"><svg class="i"><use href="#i-al"/></svg>Left</button><button type="button" data-al="center"><svg class="i"><use href="#i-ac"/></svg>Center</button><button type="button" data-al="right"><svg class="i"><use href="#i-ar"/></svg>Right</button></div><div class="pseg"><button type="button" id="pfW"><svg class="i"><use href="#i-wide"/></svg>16:9</button><button type="button" id="pfT"><svg class="i"><use href="#i-tall"/></svg>9:16</button></div><button type="button" id="pcd"><svg class="i"><use href="#i-timer"/></svg><span id="pcdv"></span></button></div>`+OPTS.map(([k,l,a,b,s])=>`<label>${l}<output id="po-${k}"></output><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" aria-label="${l}"></label>`).join('')+`<h4>Options</h4><div class="prow"><button type="button" id="pmir" style="flex:1">Mirror text</button><button type="button" id="ploop" style="flex:1">Loop</button></div><h4>Appearance</h4><div class="prow"><div class="pseg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="light"><svg class="i"><use href="#i-sun"/></svg>Light</button><button type="button" data-th="dark"><svg class="i"><use href="#i-moon"/></svg>Dark</button></div></div><h4>Device</h4><div class="prow"><div class="pseg"><button type="button" data-dev="phone"><svg class="i"><use href="#i-phone"/></svg>Phone</button><button type="button" data-dev="pc"><svg class="i"><use href="#i-laptop"/></svg>Laptop / PC</button></div></div>`;
+for(const r of $('ovpanel').querySelectorAll('[data-s]'))r.addEventListener('input',e=>{const k=r.dataset.s,m=maxY(),p=m?y/m:0;st[k]=+r.value;if(k==='so')y=0;save();apply();if(k==='size'||k==='pad'||k==='cw'){y=p*maxY();draw()}});
+function placePanel(){const h=document.querySelector('.ov').offsetHeight;$('ovpanel').style.bottom=(h+22)+'px';$('ovpanel').style.maxHeight='calc(100% - '+(h+40)+'px)'}
+function apply(){
+  if($('pfW')){$('pfW').setAttribute('aria-pressed',!st.tall);$('pfT').setAttribute('aria-pressed',!!st.tall);$('pcdv').textContent='Countdown '+(st.cdSec?st.cdSec+'s':'off');for(const b of document.querySelectorAll('[data-al]'))b.setAttribute('aria-pressed',b.dataset.al===st.al)}
+  for(const [k,,,,,f] of OPTS){const r=document.querySelector(`#ovpanel [data-s="${k}"]`);if(r&&document.activeElement!==r)r.value=st[k];const o=$('po-'+k);if(o)o.textContent=f(st[k])}
+  tx.textContent=st.script||' ';stage.classList.toggle('blank',!st.script.trim());
+  stage.style.setProperty('--fs',fsz()+'px');stage.style.setProperty('--pad',st.pad+'%');
+  stage.style.setProperty('--gy',st.gy+'%');stage.style.setProperty('--al',st.al);for(const a of ['left','center','right'])stage.classList.toggle('al-'+a,st.al===a);
+  stage.classList.toggle('mirror',st.mirror);stage.classList.toggle('tall',st.tall);$('fmtW').setAttribute('aria-pressed',!st.tall);$('fmtT').setAttribute('aria-pressed',st.tall);fit();$('ratio').setAttribute('aria-pressed',st.tall);
+  for(const k of ['speed','size','pad','cw','so'])$(k).value=st[k];$('pmir').setAttribute('aria-pressed',!!st.mirror);$('ploop').setAttribute('aria-pressed',!!st.loop);
+  $('soo').textContent=st.so<=st.gy?'At the top':st.so+'% down';
+  $('speedo').textContent=st.speed+' wpm';$('sizeo').textContent=st.size+' px';$('pado').textContent=st.pad?st.pad+'%':'None (edge)';
+  $('mirror').setAttribute('aria-pressed',st.mirror);$('cdv').textContent=st.cdSec?st.cdSec+'s':'Off';
+  stage.classList.add('lft');stage.style.setProperty('--cw',st.cw+'%');
+  $('cwv').textContent=st.cw>=100?'Full':st.cw+'%';$('cwo').textContent=st.cw>=100?'Full width':st.cw+'% of screen';$('loop').setAttribute('aria-pressed',st.loop);
+  $('qspeed').textContent=st.speed;$('qsize').textContent=st.size;$('qspeedr').value=st.speed;$('qsizer').value=st.size;$('ovspeed').textContent=st.speed;$('ovsize').textContent=st.size;$('ovspeedr').value=st.speed;$('ovsizer').value=st.size;$('ovcwv').textContent=st.cw>=100?'Full':st.cw+'%';
+  const w=words(),d=fmt(w/st.speed*60);
+  $('words').textContent=w;$('dur').textContent=d;$('wpmv').textContent=st.speed;$('hw').textContent=w;$('hd').textContent=d;
+  draw();
+}
+function tick(t){
+  if(!playing)return;
+  const dt=last?(t-last)/1000:0;last=t;
+  y+=pxPerSec()*dt;
+  if(y>=maxY()){ if(st.loop){y=0}else{y=maxY();draw();stop();return} }
+  draw();raf=requestAnimationFrame(tick);
+}
+// keep the phone screen from dimming while reading, where the browser allows it
+let lock=null;
+async function wake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}else if(!on&&lock){await lock.release();lock=null}}catch(e){lock=null}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&playing)wake(true)});
+function go(){if(pendingRec){pendingRec=false;beginRec()}wake(true);document.body.classList.add('reading');if(innerHeight<600&&!stage.classList.contains('full'))stage.classList.add('full','autofull');fit();playing=true;last=0;stage.classList.add('playing');ui('run');raf=requestAnimationFrame(tick)}
+function play(){
+  if(playing||cdTimer)return;
+  if(!st.script.trim())return openSheet('script');
+  if(y>=maxY())y=0;
+  if(!st.cdSec)return go();
+  let n=st.cdSec;const c=$('count');c.textContent=n;c.classList.add('on');ui('cd');
+  cdTimer=setInterval(()=>{n--;if(n>0){c.textContent=n}else{clearInterval(cdTimer);cdTimer=0;c.classList.remove('on');go()}},1000);
+}
+function stop(){pendingRec=false;
+  if(cdTimer){clearInterval(cdTimer);cdTimer=0;$('count').classList.remove('on')}
+  wake(false);document.body.classList.remove('reading');if(stage.classList.contains('autofull'))stage.classList.remove('full','autofull');fit();setTimeout(draw,30);playing=false;cancelAnimationFrame(raf);stage.classList.remove('playing');ui('idle');
+}
+const toggle=()=>(playing||cdTimer)?stop():play();
+const jump=s=>{y+=pxPerSec()*s;draw()};
+
+ta.value=st.script;
+ta.addEventListener('input',()=>{st.script=ta.value;save();apply()});
+$('play').onclick=toggle;
+$('ovback').onclick=e=>{e.stopPropagation();jump(-5)};$('ovfwd').onclick=e=>{e.stopPropagation();jump(5)};
+$('ovtop').onclick=e=>{e.stopPropagation();const f=stage.classList.contains('full');stop();if(f)stage.classList.add('full');y=0;draw()};
+$('ovcw').onclick=e=>{e.stopPropagation();$('cwBtn').click()};
+for(const b of document.querySelectorAll('[data-al]'))b.onclick=e=>{e.stopPropagation();st.al=b.dataset.al;save();apply()};
+$('hfs').onclick=()=>$('fs').click();
+$('pscript').onclick=e=>{e.stopPropagation();if(stage.classList.contains('full'))$('exit').onclick(e);$('openScript').click()};$('pmir').onclick=e=>{e.stopPropagation();$('mirror').click()};$('ploop').onclick=e=>{e.stopPropagation();$('loop').click()};
+$('pfW').onclick=e=>{e.stopPropagation();$('fmtW').click()};$('pfT').onclick=e=>{e.stopPropagation();$('fmtT').click()};$('pcd').onclick=e=>{e.stopPropagation();$('cdBtn').click()};
+$('ovfs').onclick=e=>{e.stopPropagation();if(stage.classList.contains('full')||document.fullscreenElement)$('exit').onclick(e);else $('fs').click()};
+const ro2=new ResizeObserver(()=>placePanel());ro2.observe(document.querySelector('.ov'));
+function bare(){stage.classList.toggle('bare',!!st.bare);const b=$('bare');b.innerHTML=icon(st.bare?'set':'eyeoff');b.setAttribute('aria-label',st.bare?'Show controls':'Hide all controls');b.title=st.bare?'Show controls':'Hide controls';if(!st.bare)setTimeout(placePanel,30)}
+$('ovhide').onclick=e=>{e.stopPropagation();st.bare=true;save();bare()};
+$('bare').onclick=e=>{e.stopPropagation();st.bare=!st.bare;save();bare()};bare();
+$('ovset').onclick=e=>{e.stopPropagation();st.ovp=!st.ovp;save();$('ovpanel').classList.toggle('on',st.ovp);$('ovset').setAttribute('aria-pressed',st.ovp);placePanel()};
+$('ovpanel').classList.toggle('on',!!st.ovp);$('ovset').setAttribute('aria-pressed',!!st.ovp);addEventListener('resize',placePanel);$('ovplay').onclick=e=>{e.stopPropagation();toggle()};
+$('qpos').addEventListener('input',e=>{y=e.target.value/1000*maxY();draw()});
+$('qspeedr').addEventListener('input',e=>{st.speed=+e.target.value;save();apply()});
+$('ovspeedr').addEventListener('input',e=>{st.speed=+e.target.value;save();apply()});
+$('ovsizer').addEventListener('input',e=>{const m=maxY(),p=m?y/m:0;st.size=+e.target.value;save();apply();y=p*maxY();draw()});
+$('qsizer').addEventListener('input',e=>{const m=maxY(),p=m?y/m:0;st.size=+e.target.value;save();apply();y=p*maxY();draw()});
+$('cdBtn').onclick=()=>{const o=[0,3,5,10];st.cdSec=o[(o.indexOf(st.cdSec)+1)%o.length];save();apply()};
+$('fmtW').onclick=()=>{st.tall=false;save();apply()};$('fmtT').onclick=()=>{st.tall=true;save();apply()};
+const sheet=$('sheet');
+const openSheet=at=>{stop();sheet.hidden=false;if(at==='set')$('setH').scrollIntoView({block:'center'});else{$('scriptH').scrollIntoView({block:'start'});ta.focus({preventScroll:true})}};
+const closeSheet=()=>{sheet.hidden=true;draw()};
+$('empty').onclick=()=>openSheet('script');
+$('openScript').onclick=()=>openSheet('script');$('openSet').onclick=()=>openSheet('set');
+$('done').onclick=closeSheet;sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+$('back').onclick=()=>jump(-5);$('fwd').onclick=()=>jump(5);
+$('top').onclick=()=>{stop();y=0;draw()};
+$('clear').onclick=()=>{lastCleared=st.script;st.script='';ta.value='';$('undo').disabled=false;save();y=0;apply();ta.focus()};
+$('undo').onclick=()=>{st.script=lastCleared;ta.value=lastCleared;$('undo').disabled=true;save();apply()};
+$('sample').onclick=()=>{lastCleared=st.script;$('undo').disabled=false;st.script=SAMPLE;ta.value=SAMPLE;save();y=0;apply()};
+$('pasteBtn').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t)throw 0;lastCleared=st.script;$('undo').disabled=false;st.script=t;ta.value=t;save();y=0;apply()}catch(e){ta.focus();ta.placeholder='Paste was blocked. Press and hold inside this box, then tap Paste.'}};
+$('cwBtn').onclick=()=>{const o=[100,70,55,40];st.cw=o[(o.indexOf(st.cw)+1)%o.length];save();apply()};
+for(const k of ['speed','size','pad','cw','so'])$(k).addEventListener('input',e=>{st[k]=+e.target.value;if(k==='so')y=0;save();apply()});
+for(const [id,k] of [['ratio','tall'],['mirror','mirror'],['loop','loop']])$(id).onclick=()=>{st[k]=!st[k];save();apply()};
+
+$('fs').onclick=()=>{stage.classList.add('full');stage.style.maxWidth='';try{const r=stage.requestFullscreen&&stage.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}setTimeout(()=>{draw();placePanel()},60);setTimeout(()=>{draw();placePanel()},400)};
+$('exit').onclick=e=>{e.stopPropagation();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});stage.classList.remove('full','autofull');fit();setTimeout(draw,60)};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){stage.classList.remove('full');fit()}setTimeout(draw,60)});
+
+let dragY=null,moved=0;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.ov,#ovpanel,#exit,#empty,#bare,#take'))return;dragY=e.clientY;moved=0;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(dragY===null)return;const d=e.clientY-dragY;dragY=e.clientY;moved+=Math.abs(d);if(moved>6){y-=d;draw()}});
+stage.addEventListener('pointerup',()=>{if(dragY!==null&&moved<=6){if(playing||cdTimer){const f=stage.classList.contains('full');stop();if(f&&st.bare)stage.classList.add('full')}}dragY=null});
+stage.addEventListener('wheel',e=>{if(e.target.closest('#ovpanel,.ov,#take'))return;e.preventDefault();y+=e.deltaY;draw()},{passive:false});
+
+document.addEventListener('keydown',e=>{
+  if(e.target===ta)return;
+  if(e.code==='Space'){e.preventDefault();toggle()}
+  else if(e.key==='ArrowUp'){e.preventDefault();st.speed=Math.min(260,st.speed+10);save();apply()}
+  else if(e.key==='ArrowDown'){e.preventDefault();st.speed=Math.max(20,st.speed-(st.speed>60?10:5));save();apply()}
+  else if(e.key==="+"||e.key==="="){st.size=Math.min(120,st.size+4);save();apply()}
+  else if(e.key==="-"){st.size=Math.max(10,st.size-(st.size>24?4:2));save();apply()}
+  else if(e.key==='Escape'){if(!sheet.hidden)closeSheet();stage.classList.remove('full');draw()}
+});
+// device mode: phone or laptop/PC, asked on first open
+const guess=innerWidth<=760||matchMedia('(pointer:coarse)').matches?'phone':'pc';
+function dev(d){
+  document.body.classList.toggle('phone',d==='phone');document.body.classList.toggle('pc',d!=='phone');
+  for(const x of document.querySelectorAll('.seg [data-dev],.pseg [data-dev]'))x.setAttribute('aria-pressed',x.dataset.dev===d);
+  fit();draw();
+}
+for(const x of document.querySelectorAll('[data-dev]'))x.onclick=()=>{st.dev=x.dataset.dev;save();$('pick').hidden=true;dev(st.dev)};
+// ask every time the link opens; highlight the last choice (or a guess the first time)
+const pre=st.dev||guess;
+for(const x of document.querySelectorAll('.cards [data-dev]')){x.classList.toggle('rec',x.dataset.dev===pre);x.querySelector('em').textContent=st.dev?'Last used':'Suggested for this screen'}
+dev(pre);
+$('pick').hidden=false;
+// appearance: auto follows the phone, or force light or dark
+const root=document.documentElement;
+const sysDark=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>st.theme==='dark'||(st.theme!=='light'&&sysDark.matches);
+function theme(){
+  if(st.theme==='light'||st.theme==='dark')root.dataset.theme=st.theme;else delete root.dataset.theme;
+  const d=isDark(),b=$('themeBtn');
+  b.innerHTML=icon(d?'sun':'moon');b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');b.title=d?'Light mode':'Dark mode';
+  for(const x of document.querySelectorAll('[data-th]'))x.setAttribute('aria-pressed',x.dataset.th===(st.theme||'auto'));
+}
+$('themeBtn').onclick=()=>{st.theme=isDark()?'light':'dark';save();theme()};
+for(const x of document.querySelectorAll('[data-th]'))x.onclick=()=>{st.theme=x.dataset.th;save();theme()};
+sysDark.addEventListener('change',theme);
+theme();
+// camera mode
+let cam=null,camFace='user',rec=null,chunks=[],recT0=0,recTimer=0,pendingRec=false,take=null;
+const fmt2=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),4500)}
+function camStop(){if(cam){cam.getTracks().forEach(t=>t.stop());cam=null}$('cam').srcObject=null}
+async function camStart(){
+  camStop();
+  try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFace,width:{ideal:1920},height:{ideal:1080}},audio:true})}
+  catch(e){try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFace}});toast('Microphone not allowed: the video will have no sound.')}catch(e2){cam=null;toast('Camera is blocked. Tap the lock icon next to the web address, allow Camera and Microphone, then try again.');return false}}
+  const v=$('cam');v.srcObject=cam;v.classList.toggle('selfie',camFace==='user');try{await v.play()}catch(e){}
+  stage.classList.add('camon');$('ovcam').setAttribute('aria-pressed','true');setTimeout(()=>{placePanel();draw()},60);return true;
+}
+function beginRec(){
+  const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  let mt='';try{mt=types.find(t=>MediaRecorder.isTypeSupported(t))||''}catch(e){}
+  try{rec=new MediaRecorder(cam,mt?{mimeType:mt,videoBitsPerSecond:8000000}:undefined)}catch(e){rec=null;toast('Recording does not work in this browser. Try Chrome or Safari.');return}
+  chunks=[];const r=rec;
+  r.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data)};
+  r.onstop=()=>showTake(new Blob(chunks,{type:r.mimeType||mt||'video/webm'}));
+  r.start(1000);recT0=Date.now();stage.classList.add('recording');$('recbtn').setAttribute('aria-label','Stop recording');$('rectime').textContent='00:00';
+  recTimer=setInterval(()=>{$('rectime').textContent=fmt2((Date.now()-recT0)/1000)},250);
+}
+function recStart(){
+  if(!cam)return toast('Turn the camera on first.');
+  if(!window.MediaRecorder)return toast('Recording does not work in this browser. Try Chrome or Safari.');
+  if(!st.script.trim())return beginRec();
+  if(playing||cdTimer){const f=stage.classList.contains('full');stop();if(f)stage.classList.add('full')}
+  y=0;draw();pendingRec=true;play();
+}
+function recStop(){
+  const r=rec;rec=null;clearInterval(recTimer);stage.classList.remove('recording');$('recbtn').setAttribute('aria-label','Start recording');
+  if(playing||cdTimer){const f=stage.classList.contains('full');stop();if(f)stage.classList.add('full')}
+  if(r&&r.state!=='inactive')r.stop();
+}
+function showTake(blob){
+  if(take)URL.revokeObjectURL(take.url);
+  const ext=/mp4/.test(blob.type)?'mp4':'webm',d=new Date(),p=n=>String(n).padStart(2,'0');
+  take={blob,url:URL.createObjectURL(blob),name:`srini-stories-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`};
+  $('takev').src=take.url;$('takeDel').textContent='Discard';$('take').classList.add('on');$('rectime').textContent='00:00';
+}
+$('takeSave').onclick=async e=>{
+  e.stopPropagation();if(!take)return;
+  // phones: offer the share sheet so the video can go straight to Gallery, WhatsApp or Instagram
+  try{const f=new File([take.blob],take.name,{type:take.blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Srini Stories'});return}}catch(err){if(err&&err.name==='AbortError')return}
+  const a=document.createElement('a');a.href=take.url;a.download=take.name;document.body.appendChild(a);a.click();a.remove();
+  toast('Saved to Downloads: '+take.name);
+};
+$('takeDel').onclick=e=>{
+  e.stopPropagation();const b=$('takeDel');
+  if(b.textContent==='Discard'){b.textContent='Tap again to delete';return}
+  $('take').classList.remove('on');$('takev').pause();$('takev').removeAttribute('src');if(take){URL.revokeObjectURL(take.url);take=null}
+};
+$('camoff').onclick=e=>{e.stopPropagation();if(rec)recStop();camStop();stage.classList.remove('camon');$('ovcam').setAttribute('aria-pressed','false');setTimeout(placePanel,60)};
+$('ovcam').onclick=async e=>{
+  e.stopPropagation();if(stage.classList.contains('camon'))return $('camoff').onclick(e);
+  if(!stage.classList.contains('full')&&!document.fullscreenElement)$('fs').click();
+  if(await camStart())toast('Camera on. Press the red button to record.');
+};
+$('camflip').onclick=async e=>{e.stopPropagation();if(rec)return toast('Stop recording before switching camera.');camFace=camFace==='user'?'environment':'user';await camStart()};
+$('pickCam').onclick=e=>{if(!st.dev){st.dev=guess;save()}$('pick').hidden=true;dev(st.dev);$('ovcam').onclick(e)};
+$('recbtn').onclick=e=>{e.stopPropagation();if(rec)recStop();else if(pendingRec)stop();else recStart()};
+const ro=new ResizeObserver(draw);ro.observe(sc);
+ui('idle');apply();
+}
+</script>
+</body>
+</html>
