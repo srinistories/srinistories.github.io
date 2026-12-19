@@ -334,7 +334,7 @@ button{touch-action:manipulation}
   <div id="bar"></div>
   <button id="exit" type="button"><svg class="i"><use href="#i-x"/></svg>Exit</button>
   <button type="button" id="bare" aria-label="Hide all controls" title="Hide controls"><svg class="i"><use href="#i-eyeoff"/></svg></button>
-  <div id="take" role="dialog" aria-label="Your recording"><b>Your recording</b><video id="takev" controls playsinline></video><div class="takeb"><button type="button" id="takeSave" class="pri">Save video</button><button type="button" id="takeDel">Discard</button></div><small>If the video doesn't save, open the ⋮ menu on the video and choose Download.</small></div>
+  <div id="take" role="dialog" aria-label="Your recording"><b>Your recording</b><video id="takev" controls playsinline></video><div class="takeb"><button type="button" id="takeSave" class="pri">Save video</button><button type="button" id="takeAgain">&#x21BB; Start again</button><button type="button" id="takeDel">Discard</button></div><small>If the video doesn't save, open the ⋮ menu on the video and choose Download.</small></div>
   <div id="toast" role="status"></div>
   <a id="goSite2" class="gosite" href="https://srinistories.github.io" target="_blank" rel="noopener" hidden>The camera is blocked on this page.<br>Tap here to open srinistories.github.io</a>
   <div id="ovpanel" role="group" aria-label="Display options"></div>
@@ -665,6 +665,12 @@ $('takeDel').onclick=e=>{
   e.stopPropagation();const b=$('takeDel');
   if(b.textContent==='Discard'){b.textContent='Tap again to delete';return}
   $('take').classList.remove('on');$('takev').pause();$('takev').removeAttribute('src');if(take){URL.revokeObjectURL(take.url);take=null}
+};
+// Start again: drop this take, script back to the top, record a fresh one
+$('takeAgain').onclick=e=>{
+  e.stopPropagation();
+  $('take').classList.remove('on');$('takev').pause();$('takev').removeAttribute('src');if(take){URL.revokeObjectURL(take.url);take=null}
+  y=0;draw();recStart();
 };
 $('camoff').onclick=e=>{e.stopPropagation();if(rec)recStop();camStop();stage.classList.remove('camon');$('ovcam').setAttribute('aria-pressed','false');setTimeout(placePanel,60)};
 $('ovcam').onclick=async e=>{
