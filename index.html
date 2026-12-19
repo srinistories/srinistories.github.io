@@ -243,6 +243,11 @@ button{touch-action:manipulation}
 #stage.camon #ovpanel{left:8px;right:8px;width:auto;max-width:none}
 #stage.camon #rectime{font-size:16px;padding:9px 11px;min-width:68px;text-align:center}
 .cards #pickCam em{display:inline-block}
+/* 9:16 camera: a vertical frame in the middle of a wide screen, the same crop the video is saved with */
+#stage.camon.tall{--vw:min(100%,56.25dvh)}
+#stage.camon.tall #cam,#stage.camon.tall #scroller,#stage.camon.tall .ov{left:calc(50% - var(--vw)/2);right:auto;width:var(--vw)}
+#stage.camon.tall #ovpanel{left:calc(50% - var(--vw)/2 + 8px);right:auto;width:calc(var(--vw) - 16px)}
+#stage.camon .recrow #camratio{font:700 14px/1 Inter,sans-serif;border-radius:14px;width:62px}
 /* phone held sideways: the screen takes everything */
 @media(max-height:500px) and (orientation:landscape){
   header,.quick,.hint{display:none}
@@ -326,7 +331,7 @@ button{touch-action:manipulation}
   <div id="toast" role="status"></div>
   <div id="ovpanel" role="group" aria-label="Display options"></div>
   <div class="ov" role="toolbar" aria-label="Full screen controls">
-    <div class="recrow"><span id="rectime">00:00</span><button type="button" id="camflip" aria-label="Switch front or back camera"><svg class="i"><use href="#i-flip"/></svg></button><button type="button" id="recbtn" aria-label="Start recording"></button><button type="button" id="camoff" aria-label="Close camera"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="recrow"><span id="rectime">00:00</span><button type="button" id="camflip" aria-label="Switch front or back camera"><svg class="i"><use href="#i-flip"/></svg></button><button type="button" id="recbtn" aria-label="Start recording"></button><button type="button" id="camratio" aria-label="Video shape: tap to switch between vertical 9:16 and wide 16:9"><span id="camratiov">9:16</span></button><button type="button" id="camoff" aria-label="Close camera"><svg class="i"><use href="#i-x"/></svg></button></div>
     <button type="button" id="ovback" aria-label="Back 5 seconds"><svg class="i"><use href="#i-back"/></svg></button>
     <button type="button" id="ovplay" class="pp" aria-label="Play or pause"><svg class="i"><use href="#i-play"/></svg></button>
     <button type="button" id="ovfwd" aria-label="Forward 5 seconds"><svg class="i"><use href="#i-fwd"/></svg></button>
@@ -459,6 +464,7 @@ function apply(){
   stage.classList.add('lft');stage.style.setProperty('--cw',st.cw+'%');
   $('cwv').textContent=st.cw>=100?'Full':st.cw+'%';$('cwo').textContent=st.cw>=100?'Full width':st.cw+'% of screen';$('loop').setAttribute('aria-pressed',st.loop);
   $('qspeed').textContent=st.speed;$('qsize').textContent=st.size;$('qspeedr').value=st.speed;$('qsizer').value=st.size;$('ovspeed').textContent=st.speed;$('ovsize').textContent=st.size;$('ovspeedr').value=st.speed;$('ovsizer').value=st.size;$('ovcwv').textContent=st.cw>=100?'Full':st.cw+'%';
+  $('camratiov').textContent=st.tall?'9:16':'16:9';
   const w=words(),d=fmt(w/st.speed*60);
   $('words').textContent=w;$('dur').textContent=d;$('wpmv').textContent=st.speed;$('hw').textContent=w;$('hd').textContent=d;
   draw();
@@ -583,7 +589,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 function camStop(){if(cam){cam.getTracks().forEach(t=>t.stop());cam=null}$('cam').srcObject=null}
 async function camStart(){
   camStop();
-  try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFace,width:{ideal:1920},height:{ideal:1080}},audio:true})}
+  try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFace,width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30}},audio:{echoCancellation:false,noiseSuppression:true,sampleRate:48000}})}
   catch(e){try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFace}});toast('Microphone not allowed: the video will have no sound.')}catch(e2){cam=null;toast('Camera is blocked. Tap the lock icon next to the web address, allow Camera and Microphone, then try again.');return false}}
   const v=$('cam');v.srcObject=cam;v.classList.toggle('selfie',camFace==='user');try{await v.play()}catch(e){}
   stage.classList.add('camon');$('ovcam').setAttribute('aria-pressed','true');setTimeout(()=>{placePanel();draw()},60);return true;
@@ -591,10 +597,21 @@ async function camStart(){
 function beginRec(){
   const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
   let mt='';try{mt=types.find(t=>MediaRecorder.isTypeSupported(t))||''}catch(e){}
-  try{rec=new MediaRecorder(cam,mt?{mimeType:mt,videoBitsPerSecond:8000000}:undefined)}catch(e){rec=null;toast('Recording does not work in this browser. Try Chrome or Safari.');return}
+  // 9:16 from a wide camera (laptop webcam, phone held sideways): record the centre strip, like the preview shows
+  let src=cam,endCrop=null;const v=$('cam');
+  if(st.tall&&v.videoWidth>v.videoHeight){
+    // saved at least 1080x1920 (full HD vertical), the size Reels and Shorts expect
+    const h=v.videoHeight,w=Math.round(h*9/16/2)*2,c=document.createElement('canvas');
+    const k=Math.max(1,1920/h);c.width=Math.round(w*k/2)*2;c.height=Math.round(h*k/2)*2;
+    const g=c.getContext('2d');g.imageSmoothingQuality='high';let on=true,id=0;
+    const paint=()=>{if(!on)return;g.drawImage(v,(v.videoWidth-w)/2,0,w,h,0,0,c.width,c.height);id=requestAnimationFrame(paint)};paint();
+    const cs=c.captureStream(30);cam.getAudioTracks().forEach(t=>cs.addTrack(t));src=cs;
+    endCrop=()=>{on=false;cancelAnimationFrame(id);cs.getVideoTracks().forEach(t=>t.stop())};
+  }
+  try{rec=new MediaRecorder(src,mt?{mimeType:mt,videoBitsPerSecond:16000000,audioBitsPerSecond:192000}:undefined)}catch(e){rec=null;if(endCrop)endCrop();toast('Recording does not work in this browser. Try Chrome or Safari.');return}
   chunks=[];const r=rec;
   r.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data)};
-  r.onstop=()=>showTake(new Blob(chunks,{type:r.mimeType||mt||'video/webm'}));
+  r.onstop=()=>{if(endCrop)endCrop();showTake(new Blob(chunks,{type:r.mimeType||mt||'video/webm'}))};
   r.start(1000);recT0=Date.now();stage.classList.add('recording');$('recbtn').setAttribute('aria-label','Stop recording');$('rectime').textContent='00:00';
   recTimer=setInterval(()=>{$('rectime').textContent=fmt2((Date.now()-recT0)/1000)},250);
 }
@@ -635,7 +652,8 @@ $('ovcam').onclick=async e=>{
   if(await camStart())toast('Camera on. Press the red button to record.');
 };
 $('camflip').onclick=async e=>{e.stopPropagation();if(rec)return toast('Stop recording before switching camera.');camFace=camFace==='user'?'environment':'user';await camStart()};
-$('pickCam').onclick=e=>{if(!st.dev){st.dev=guess;save()}$('pick').hidden=true;dev(st.dev);$('ovcam').onclick(e)};
+$('camratio').onclick=e=>{e.stopPropagation();if(rec)return toast('Stop recording before changing the video shape.');st.tall=!st.tall;save();apply();setTimeout(()=>{placePanel();draw()},60)};
+$('pickCam').onclick=e=>{st.tall=true;if(!st.dev)st.dev=guess;save();apply();$('pick').hidden=true;dev(st.dev);$('ovcam').onclick(e)};
 $('recbtn').onclick=e=>{e.stopPropagation();if(rec)recStop();else if(pendingRec)stop();else recStart()};
 const ro=new ResizeObserver(draw);ro.observe(sc);
 ui('idle');apply();
