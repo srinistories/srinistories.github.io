@@ -671,6 +671,14 @@ $('takeAgain').onclick=e=>{
   $('take').classList.remove('on');$('takev').pause();$('takev').removeAttribute('src');if(take){URL.revokeObjectURL(take.url);take=null}
   y=0;draw();recStart();
 };
+// leaving the page (other app, other tab, phone locked) turns the camera and its light off; coming back turns it on again.
+// A recording in progress is never cut.
+let camAway=false;
+document.addEventListener('visibilitychange',async()=>{
+  if(document.hidden){if(cam&&!rec){camAway=true;camStop()}}
+  else if(camAway){camAway=false;if(stage.classList.contains('camon')&&!cam)await camStart()}
+});
+addEventListener('pagehide',()=>{if(!rec)camStop()});
 $('camoff').onclick=e=>{e.stopPropagation();if(rec)recStop();camStop();stage.classList.remove('camon');$('ovcam').setAttribute('aria-pressed','false');setTimeout(placePanel,60)};
 $('ovcam').onclick=async e=>{
   e.stopPropagation();if(stage.classList.contains('camon'))return $('camoff').onclick(e);
