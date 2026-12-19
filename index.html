@@ -251,6 +251,9 @@ button{touch-action:manipulation}
 /* outside srinistories.github.io (e.g. the claude.ai copy) the camera is blocked: point people to the real site */
 .gosite{display:block;padding:12px 16px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:15px;line-height:1.4;text-decoration:none;text-align:center}
 .gosite[hidden]{display:none}
+.camsite .cards [data-dev]{display:none}
+.camsite .cards{grid-template-columns:minmax(0,380px);justify-content:center}
+.camsite #pickCam{border-color:var(--acc)}
 #goSite2{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px)}
 /* phone held sideways: the screen takes everything */
 @media(max-height:500px) and (orientation:landscape){
@@ -591,6 +594,16 @@ theme();
 // camera mode
 const ONSITE=/(^|\.)srinistories\.github\.io$/.test(location.hostname);
 if(!ONSITE)$('goSite').hidden=false;
+else{
+  // srinistories.github.io is the camera app: the start screen offers only Camera
+  document.body.classList.add('camsite');
+  document.querySelector('#pick .pk>p').textContent='Record yourself while your script scrolls on screen.';
+  document.querySelector('#pick .pk>p:last-child').hidden=true;
+  $('pickCam').querySelector('em').textContent='Tap to start';
+  // open straight into camera mode, vertical 9:16; the start card is only a fallback
+  $('pick').hidden=true;st.tall=true;if(!st.dev)st.dev=guess;save();dev(st.dev);stage.classList.add('full');
+  setTimeout(async()=>{apply();if(await camStart())toast('Camera on. Press the red button to record.');else{stage.classList.remove('full');$('pick').hidden=false}},0);
+}
 let cam=null,camFace='user',rec=null,chunks=[],recT0=0,recTimer=0,pendingRec=false,take=null;
 const fmt2=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),4500)}
